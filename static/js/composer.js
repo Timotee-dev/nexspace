@@ -1,6 +1,6 @@
 // Composer enhancements: poll options, attachment previews with remove,
 // topic limit, and a local draft so nothing is lost on refresh.
-import { openCropper, toast } from "./app.js";
+const { openCropper, toast } = window.NexSpace;  // from app.js (see the note there)
 
 const POST_CROP = {
   title: "Crop picture",

@@ -1,6 +1,11 @@
 // NexSpace shared UI behaviour. Everything here is progressive enhancement:
 // every form and link still works with JavaScript disabled.
 
+// Other scripts (feed.js, composer.js, push.js) use these through window.NexSpace instead of importing
+// "./app.js": the page loads app.<hash>.js, and importing the plain name made the browser run a second copy.
+// (Function declarations are hoisted, so they all exist here already.)
+window.NexSpace = { api, toast, getCookie, openCropper, uploadDirect, tooBigToSend };
+
 export function getCookie(name) {
   const match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
   return match ? decodeURIComponent(match[1]) : null;

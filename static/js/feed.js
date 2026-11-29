@@ -1,7 +1,7 @@
 // Feed interactions: optimistic votes, bookmarks, follows, share, replies,
 // delete confirmation and infinite scroll. Every control is a real <form>,
 // so all of this degrades to full-page posts without JavaScript.
-import { api, toast } from "./app.js";
+const { api, toast } = window.NexSpace;  // from app.js (see the note there)
 
 // ---------- Votes ----------
 document.addEventListener("submit", async (event) => {

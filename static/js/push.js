@@ -1,5 +1,5 @@
 // Turn browser push on/off for this device (notification settings page).
-import { api, toast } from "./app.js";
+const { api, toast } = window.NexSpace;  // from app.js (see the note there)
 
 const button = document.querySelector("[data-push-toggle]");
 

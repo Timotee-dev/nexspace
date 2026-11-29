@@ -373,6 +373,8 @@ export function openCropper(file, { shapes = [{ label: "Square", ratio: 1 }], ro
 const AVATAR_CROP = { shapes: [{ label: "Square", ratio: 1 }], round: true, size: 512, title: "Adjust your photo" };
 
 document.querySelectorAll("[data-avatar-input]").forEach((input) => {
+  if (input.dataset.cropReady) return;  // already set up (never wire it twice)
+  input.dataset.cropReady = "1";
   const preview = document.querySelector("[data-avatar-preview]");
   const actions = input.closest(".avatar-edit-actions");
   const original = preview?.innerHTML;

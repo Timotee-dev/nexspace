@@ -124,6 +124,13 @@ New API endpoints: `/api/posts/` (list by tab, create with JSON or multipart), `
 - **Email digests:** a summary email — upcoming exams and deadlines, unread messages and notifications, new announcements, new materials in your courses, popular posts — **weekly by default** (Mondays from 7am), or daily, or off (Settings → Notifications → Summary email). Nobody gets an empty digest. At most `DIGEST_DAILY_CAP` (250) go out a day to stay under Brevo's free 300/day; the rest go on the next run. Every digest has a one-click unsubscribe link (it asks for a real click, so email link-scanners can't unsubscribe people).
 - **Live updates without paid servers:** chats update every 3 seconds, notification and message badges every 15 seconds, and "Show N new posts" / "Show N new comments" bars appear on the feed and posts — all without refreshing, and nothing runs while the tab is in the background. (True WebSockets need a paid always-on server plus Redis; this works on the free plan. It can be swapped for WebSockets later without changing the pages.)
 
+## Fix: profile photo disappearing, double buttons (v0.22)
+- On the live site the main script ran twice on every page: the page loaded `app.<hash>.js`, but feed.js,
+  composer.js and push.js imported plain `app.js`, a different address. So every button had two handlers, and
+  choosing a profile photo opened two croppers; the hidden one cleared the photo, so it was gone after saving.
+  Static files now use `apps.core.static_storage.StaticStorage`, which rewrites those imports to the hashed name,
+  so the script loads once. A test checks it.
+
 ## Executive testing fixes (v0.20–v0.21)
 - **Profile photo cropper:** choosing a photo opens a round cropper (drag to move, slider to zoom, arrow keys
   too). The cropped 512 × 512 photo is what gets uploaded. After choosing, **Adjust** re-opens the cropper and

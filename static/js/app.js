@@ -166,6 +166,12 @@ export async function uploadDirect(file, onProgress = () => {}) {
   return permit.token;
 }
 
+// Small uploads (a profile photo, a few phone pictures) go with the form through NexSpace's server, the
+// simple way that has always worked. Only uploads too big for Vercel's 4.5 MB request limit go straight to
+// Cloudinary first.
+const SMALL_UPLOAD_BYTES = 3.5 * 1024 * 1024;
+const smallEnough = (files) => files.reduce((sum, f) => sum + (f?.size || 0), 0) <= SMALL_UPLOAD_BYTES;
+
 const pickedInputs = (form) => [...form.querySelectorAll('input[type="file"]')]
   .filter((input) => input.name && !input.disabled && input.files && input.files.length);
 
@@ -182,6 +188,7 @@ document.addEventListener("submit", async (event) => {
   if (!(form instanceof HTMLFormElement)) return;
   const inputs = pickedInputs(form);
   if (!inputs.length) return;
+  if (smallEnough(inputs.flatMap((i) => [...i.files]))) return;  // small: send with the form as normal
   if (!directUploads) {  // files travel with the form: keep the whole request under Vercel's limit
     if (tooBigToSend(inputs.flatMap((i) => [...i.files]))) {
       event.preventDefault();
@@ -778,7 +785,7 @@ if (document.body.dataset.authenticated === "true") {
       const data = new FormData();
       data.append("body", body);
       const files = pending;
-      if (directUploads && files.length) {
+      if (directUploads && files.length && !smallEnough(files)) {
         try {
           const big = files.reduce((sum, f) => sum + f.size, 0) > 9 * 1024 * 1024;
           const note = big ? toast("Uploading… this can take a minute for big files.") : null;

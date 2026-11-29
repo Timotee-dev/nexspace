@@ -124,6 +124,11 @@ New API endpoints: `/api/posts/` (list by tab, create with JSON or multipart), `
 - **Email digests:** a summary email — upcoming exams and deadlines, unread messages and notifications, new announcements, new materials in your courses, popular posts — **weekly by default** (Mondays from 7am), or daily, or off (Settings → Notifications → Summary email). Nobody gets an empty digest. At most `DIGEST_DAILY_CAP` (250) go out a day to stay under Brevo's free 300/day; the rest go on the next run. Every digest has a one-click unsubscribe link (it asks for a real click, so email link-scanners can't unsubscribe people).
 - **Live updates without paid servers:** chats update every 3 seconds, notification and message badges every 15 seconds, and "Show N new posts" / "Show N new comments" bars appear on the feed and posts — all without refreshing, and nothing runs while the tab is in the background. (True WebSockets need a paid always-on server plus Redis; this works on the free plan. It can be swapped for WebSockets later without changing the pages.)
 
+## Small uploads go the simple way (v0.24)
+- Uploads under 3.5 MB in total (profile photos, a few phone pictures, most documents) go with the form through
+  NexSpace's server, the way that has always worked. Only bigger uploads go straight to Cloudinary first
+  (in 9 MB pieces), to get past Vercel's 4.5 MB request limit.
+
 ## Fix: profile photo disappearing, double buttons (v0.22–v0.23)
 - On the live site the main script ran twice on every page: the page loaded `app.<hash>.js`, but feed.js,
   composer.js and push.js imported plain `app.js`, a different address. So every button had two handlers, and

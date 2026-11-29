@@ -6,7 +6,7 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 
-SW_VERSION = "nexspace-v12"
+SW_VERSION = "nexspace-v13"
 
 
 def manifest_view(request):

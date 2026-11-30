@@ -8,6 +8,7 @@
   <div class="suggest-person">{% include "partials/avatar.html" with person=member size_class="avatar-lg" %}<span><b class="resource-h1">{{ member.full_name }}</b><span class="muted">@{{ member.username }} · {{ member.email }}</span></span></div>
   <div class="stat-row">
     <div class="stat"><b>{{ member.level_label|default:"—" }}</b><span>Level</span></div>
+    {% if member.programme %}<div class="stat"><b>{{ member.programme }}</b><span>Course of study</span></div>{% endif %}
     <div class="stat"><b>{{ member.profile.nexscore }}</b><span>NexScore</span></div>
     <div class="stat"><b>{{ stats.posts }}</b><span>posts</span></div>
     <div class="stat"><b>{{ stats.comments }}</b><span>comments</span></div>

@@ -49,6 +49,9 @@ class Department(models.Model):
     code = models.CharField(max_length=10, help_text="Short code used in course codes, e.g. CSC")
     slug = models.SlugField()
     is_active = models.BooleanField(default=True, help_text="Inactive departments are hidden from sign-up.")
+    programmes = models.TextField(
+        blank=True, help_text="Courses of study in this department, one per line (e.g. Computer Science, "
+                              "Information Technology). Students pick one when they sign up. Leave empty if there's only one.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -61,6 +64,16 @@ class Department(models.Model):
     @property
     def university(self):
         return self.faculty.university
+
+    @property
+    def programme_list(self) -> list[str]:
+        seen, out = set(), []
+        for line in (self.programmes or "").splitlines():
+            name = " ".join(line.split())[:80]
+            if name and name.lower() not in seen:
+                seen.add(name.lower())
+                out.append(name)
+        return out
 
 
 class Semester(models.IntegerChoices):

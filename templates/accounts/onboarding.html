@@ -28,7 +28,8 @@
 {% elif step == "spaces" %}
 <header>
   <h1>Choose Spaces to join</h1>
-  <p>Spaces are where discussions happen. We've picked your department, your level and your courses — change anything you like. Spaces marked 🔒 need approval; we'll send a request for you.</p>
+  <p>Spaces are where discussions happen. You're added to your level's courses automatically. Pick anything else you'd like to join; Spaces marked 🔒 need approval, and we'll send a request for you.</p>
+  {% if not user.staff and not level_has_courses %}<p class="field-help"><b>Your level's courses haven't been added yet.</b> You'll be added to them automatically as soon as they are.</p>{% endif %}
 </header>
 <form method="post" class="form">
   {% csrf_token %}
@@ -36,9 +37,9 @@
     <legend class="visually-hidden">Spaces</legend>
     <ul class="space-picks">
       {% for space in suggested %}
-      <li><label class="choice"><input type="checkbox" name="spaces" value="{{ space.pk }}"{% if space.preselected %} checked{% endif %}>
+      <li><label class="choice"><input type="checkbox" name="spaces" value="{{ space.pk }}"{% if space.preselected %} checked{% endif %}{% if space.required %} disabled{% endif %}>
         <span class="space-glyph" aria-hidden="true">{{ space.glyph }}</span>
-        <span class="choice-text"><span>{% if space.requires_approval %}🔒 {% endif %}{{ space.name }}{% if space.is_official %} <span class="tag tag-official">Official</span>{% endif %}</span>{% if space.description %}<small>{{ space.description }}</small>{% endif %}</span></label></li>
+        <span class="choice-text"><span>{% if space.requires_approval %}🔒 {% endif %}{{ space.name }}{% if space.is_official %} <span class="tag tag-official">Official</span>{% endif %}</span>{% if space.required %}<small>You're in this one automatically.</small>{% elif space.description %}<small>{{ space.description }}</small>{% endif %}</span></label></li>
       {% empty %}
       <li class="muted">No Spaces have been set up for your department yet. You can join them later.</li>
       {% endfor %}
@@ -65,6 +66,17 @@
     </div>
     {% for error in form.level.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
   </fieldset>
+  {% if form.programme %}
+  <fieldset class="field" style="border:0;margin:0;padding:0">
+    <legend class="field-label">Course of study</legend>
+    <div class="form-row two">
+      {% for radio in form.programme %}
+      <label class="choice">{{ radio.tag }}<span class="choice-text">{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+    {% for error in form.programme.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </fieldset>
+  {% endif %}
   <div class="form-actions">
     <a class="btn btn-ghost" href="?step=interests">Back</a>
     <button type="submit" class="btn btn-primary">Continue</button>

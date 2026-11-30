@@ -40,6 +40,22 @@ def ensure_course_space(course):
     return space
 
 
+def add_level_students(space) -> int:
+    """A new course: everyone already in the department at that level joins its Space (it's their course)."""
+    from apps.accounts.models import User
+
+    if not space.course_id:
+        return 0
+    have = SpaceMembership.objects.filter(space=space).values_list("user_id", flat=True)
+    students = User.objects.filter(department_id=space.department_id, level=space.course.level, is_active=True,
+                                   staff_profile__isnull=True).exclude(pk__in=have)
+    added = SpaceMembership.objects.bulk_create(
+        [SpaceMembership(space=space, user=u) for u in students], ignore_conflicts=True)
+    if added:
+        Space.objects.filter(pk=space.pk).update(member_count=SpaceMembership.objects.filter(space=space).count())
+    return len(added)
+
+
 @transaction.atomic
 def add_member(space, user, role=SpaceMembership.Role.MEMBER):
     """Add someone directly (after approval, or for open Spaces). Returns False if already a member."""

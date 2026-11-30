@@ -80,6 +80,8 @@ def test_course_rep_scope(rep, course, other_course, dept_admin, department):
 
 def test_join_leave_mute_and_feeds(student, make_user, course):
     space = course.space
+    assert spaces.is_member(student, space)  # new courses add that level's students (v0.25)
+    spaces.leave(student, space)
     author = make_user(email="w@example.com")
     spaces.join(author, space)
     post = posts.create_post(author=author, kind="post", body="in the course space", space=space)
@@ -96,6 +98,7 @@ def test_join_leave_mute_and_feeds(student, make_user, course):
 
 
 def test_posting_in_space_requires_membership(student, course):
+    spaces.leave(student, course.space)
     with pytest.raises(PermissionDenied):
         posts.create_post(author=student, kind="post", body="x", space=course.space)
 

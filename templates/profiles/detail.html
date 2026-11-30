@@ -19,7 +19,7 @@
     </div>
     <div class="profile-meta">
       {% if profile_user.department %}<span><svg class="icon-sm"><use href="#i-school"/></svg>{{ profile_user.department.name }}</span>{% endif %}
-      {% if profile_user.level %}<span><svg class="icon-sm"><use href="#i-layers"/></svg>{{ profile_user.level_label }}</span>{% endif %}
+      {% if profile_user.level %}<span><svg class="icon-sm"><use href="#i-layers"/></svg>{{ profile_user.level_label }}{% if profile_user.programme %} · {{ profile_user.programme }}{% endif %}</span>{% endif %}
       {% if show_matric %}<span><svg class="icon-sm"><use href="#i-lock"/></svg>{{ profile_user.matric_number }}{% if is_owner and not profile.show_matric_number %} (only you){% endif %}</span>{% endif %}
     </div>
     {% if not is_owner %}<p class="small" style="margin-top:8px"><a class="muted" href="{% url 'moderation:report' 'user' profile_user.pk %}?next={{ request.get_full_path|urlencode }}">Report account</a></p>{% endif %}

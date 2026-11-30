@@ -47,6 +47,7 @@ def signup_view(request):
             user = services.register_user(
                 email=data["email"], password=data["password"], full_name=data["full_name"],
                 department=data["department"], level=data["level"], matric_number=data["matric_number"],
+                programme=data.get("programme", ""),
             )
             note = ""
         services.send_verification_email(user)
@@ -170,10 +171,12 @@ def onboarding_view(request):
             next_step = "spaces" if user.staff else "level"  # staff don't belong to a level
             return redirect(f"{reverse('accounts:onboarding')}?step={next_step}")
     elif step == "level":
-        form = LevelForm(request.POST or None, initial={"level": user.level})
+        form = LevelForm(request.POST or None, initial={"level": user.level, "programme": user.programme},
+                         department=user.department)
         if request.method == "POST" and form.is_valid():
             user.level = form.cleaned_data["level"]
-            user.save(update_fields=["level"])
+            user.programme = form.cleaned_data.get("programme", user.programme)
+            user.save(update_fields=["level", "programme"])
             return redirect(f"{reverse('accounts:onboarding')}?step=spaces")
     else:
         from apps.spaces import services as space_services
@@ -193,11 +196,13 @@ def onboarding_view(request):
         joined = space_services.joined_space_ids(user)
         pending = space_services.pending_request_ids(user)
         staff_courses = set(user.staff.requested_courses.values_list("pk", flat=True)) if user.staff else set()
-        preselect = {s.pk for s in suggested if s.pk in joined or s.pk in pending
-                     or s.kind in ("department", "level") or (s.kind == "course" and s.level == user.level)
-                     or s.course_id in staff_courses}
+        # Students are always in their own level's courses and their department's Space: not optional.
+        required = {s.pk for s in suggested if not user.staff and (
+            s.kind == "department" or (s.course_id and s.course.level == user.level))}
+        preselect = required | {s.pk for s in suggested if s.pk in joined or s.pk in pending
+                                or s.kind == "level" or s.course_id in staff_courses}
         if request.method == "POST":
-            chosen = {int(i) for i in request.POST.getlist("spaces") if i.isdigit()}
+            chosen = {int(i) for i in request.POST.getlist("spaces") if i.isdigit()} | required
             requested = 0
             for space in suggested:
                 if space.pk in chosen and space.pk not in joined:
@@ -218,8 +223,11 @@ def onboarding_view(request):
         form = None
         for space in suggested:
             space.preselected = space.pk in preselect
+            space.required = space.pk in required
+        suggested.sort(key=lambda sp: not sp.required)  # their own courses first
         return render(request, "accounts/onboarding.html", {
             "step": step, "step_number": step_number, "step_total": len(ONBOARDING_STEPS), "suggested": suggested,
+            "level_has_courses": any(sp.course_id and sp.course.level == user.level for sp in suggested),
         })
 
     return render(

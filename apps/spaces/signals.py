@@ -3,10 +3,11 @@ from django.dispatch import receiver
 
 from apps.academics.models import Course
 
-from .services import ensure_course_space
+from .services import add_level_students, ensure_course_space
 
 
 @receiver(post_save, sender=Course)
 def create_course_space(sender, instance, created, **kwargs):
     if created:
-        ensure_course_space(instance)
+        space = ensure_course_space(instance)
+        add_level_students(space)

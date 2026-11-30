@@ -883,6 +883,19 @@ document.addEventListener("submit", async (e) => {
     });
     const empty = document.querySelector(".course-picks-empty");
     if (empty) empty.hidden = shown > 0;  // "No courses have been added for this department yet"
+    // Course of study (e.g. Computer Science or Information Technology): only the chosen department's.
+    const programme = document.querySelector(".programme-field");
+    if (programme) {
+      const select = programme.querySelector("select");
+      let options = 0;
+      select.querySelectorAll("option[data-dept]").forEach((option) => {
+        const mine = option.dataset.dept === deptSelect.value;
+        option.hidden = option.disabled = !mine;
+        if (!mine && option.selected) select.value = "";
+        if (mine) options += 1;
+      });
+      programme.hidden = options === 0;
+    }
   };
   deptSelect.addEventListener("change", sync);
   sync();

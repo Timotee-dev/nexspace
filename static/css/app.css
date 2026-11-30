@@ -198,7 +198,7 @@ p { margin: 0; }
   padding: var(--s4) 0; border-bottom: 1px solid var(--line-soft); cursor: pointer;
 }
 .toggle-row:last-child { border-bottom: 0; }
-.switch { position: relative; width: 46px; height: 28px; flex: none; }
+.switch { position: relative; display: inline-block; vertical-align: middle; width: 46px; height: 28px; flex: none; }
 .switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
 .switch span {
   position: absolute; inset: 0; border-radius: var(--r-pill); background: var(--line);
@@ -967,7 +967,7 @@ dl.stat-row { margin: 0; }
 .pref-table th, .pref-table td { padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
 .pref-table thead th { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
 .pref-table tbody th { display: grid; gap: 2px; font-weight: 400; }
-.pref-table td { width: 64px; }
+.pref-table td { width: 64px; min-width: 58px; }
 .pref-table .switch input:disabled + span { opacity: 0.4; }
 
 .search-page-form {

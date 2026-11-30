@@ -22,6 +22,7 @@
     {% include "partials/field.html" with field=form.full_name %}
     {% include "partials/field.html" with field=form.username %}
   </div>
+  {% if form.programme %}{% include "partials/field.html" with field=form.programme %}{% endif %}
   {% if form.level %}
   <div class="form-row two">
     {% include "partials/field.html" with field=form.level %}

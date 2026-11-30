@@ -53,6 +53,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         Department, on_delete=models.PROTECT, null=True, blank=True, related_name="members"
     )
     level = models.PositiveSmallIntegerField(choices=Level.choices, null=True, blank=True)
+    # Course of study, for departments that hold more than one (see Department.programmes).
+    programme = models.CharField(max_length=80, blank=True)
     # Optional, never a login credential. Blank is stored as NULL so the unique constraint
     # only applies to real values.
     matric_number = models.CharField(max_length=30, unique=True, null=True, blank=True)

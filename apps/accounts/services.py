@@ -33,7 +33,7 @@ def generate_username(seed: str) -> str:
 
 
 @transaction.atomic
-def register_user(*, email, password, full_name, department, level, matric_number=None):
+def register_user(*, email, password, full_name, department, level, matric_number=None, programme=""):
     from .models import User
 
     return User.objects.create_user(
@@ -43,6 +43,7 @@ def register_user(*, email, password, full_name, department, level, matric_numbe
         department=department,
         level=level,
         matric_number=matric_number or None,
+        programme=programme or "",
     )
 
 

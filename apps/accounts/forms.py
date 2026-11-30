@@ -27,6 +27,7 @@ class SignupForm(forms.Form):
     )
     level = forms.TypedChoiceField(choices=[("", "Choose your level"), *Level.choices], coerce=int,
                                    required=False, empty_value=None)
+    programme = forms.CharField(max_length=80, required=False, label="Course of study")
     matric_number = forms.CharField(
         max_length=30, required=False, help_text="Optional. Only you can see it unless you choose to show it."
     )
@@ -50,6 +51,12 @@ class SignupForm(forms.Form):
         self.fields["title"].choices = [(v, l) for v, l in StaffProfile.Title.choices]
         self.fields["courses"].queryset = Course.objects.filter(is_active=True).select_related("department")
         self.fields["courses"].label_from_instance = lambda c: f"{c.code} — {c.title}"
+        # Course of study (e.g. Computer Science or Information Technology), per department.
+        self.programme_options = [(d.pk, name) for d in self.fields["department"].queryset for name in d.programme_list]
+        departments = list(self.fields["department"].queryset[:2])
+        if len(departments) == 1 and not self.is_bound:  # only one department: choose it for them
+            self.initial.setdefault("department", departments[0].pk)
+
     password = forms.CharField(widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
     confirm_password = forms.CharField(widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
 
@@ -86,8 +93,10 @@ class SignupForm(forms.Form):
             if position == "level_adviser" and not data.get("adviser_level"):
                 self.add_error("adviser_level", "Choose the level you advise.")
             data["level"] = None
-        elif not data.get("level"):
-            self.add_error("level", "Choose your level.")
+        else:
+            if not data.get("level"):
+                self.add_error("level", "Choose your level.")
+            data["programme"] = clean_programme(data.get("department"), data.get("programme"), self)
         password, confirm = data.get("password"), data.get("confirm_password")
         if password and confirm and password != confirm:
             self.add_error("confirm_password", "Passwords don't match.")
@@ -98,6 +107,19 @@ class SignupForm(forms.Form):
             except forms.ValidationError as exc:
                 self.add_error("password", exc)
         return data
+
+
+def clean_programme(department, value, form, field="programme"):
+    """The student's course of study: required, and one of the department's, when it has several."""
+    options = department.programme_list if department else []
+    if not options:
+        return ""
+    value = " ".join((value or "").split())
+    match = next((name for name in options if name.lower() == value.lower()), None)
+    if not match:
+        form.add_error(field, f"Choose your course of study: {' or '.join(options)}.")
+        return ""
+    return match
 
 
 class LoginForm(forms.Form):
@@ -126,6 +148,7 @@ class ProfileForm(forms.Form):
         error_messages={"invalid": "Use 3–30 lowercase letters, numbers or underscores."},
     )
     level = forms.TypedChoiceField(choices=Level.choices, coerce=int, required=False, empty_value=None)
+    programme = forms.ChoiceField(choices=[], required=False, label="Course of study")
     matric_number = forms.CharField(max_length=30, required=False)
     avatar = forms.ImageField(required=False)
     remove_avatar = forms.BooleanField(required=False)
@@ -140,6 +163,12 @@ class ProfileForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+        options = user.department.programme_list if user.department_id else []
+        if user.staff or not options:
+            del self.fields["programme"]
+        else:
+            self.fields["programme"].choices = [("", "Choose your course of study"), *[(n, n) for n in options]]
+            self.fields["programme"].required = True
         if user.staff:  # staff don't belong to a level
             del self.fields["level"]
             del self.fields["matric_number"]
@@ -155,6 +184,7 @@ class ProfileForm(forms.Form):
             "full_name": user.full_name,
             "username": user.username,
             "level": user.level,
+            "programme": user.programme,
             "matric_number": user.matric_number or "",
             "bio": p.bio,
             "skills": ", ".join(p.skills),
@@ -215,6 +245,8 @@ class ProfileForm(forms.Form):
 
             apply_level(user, data["level"])
             user.matric_number = data["matric_number"]
+        if "programme" in self.fields:
+            user.programme = data["programme"]
         user.save()
         if data.get("remove_avatar") and profile.avatar:
             profile.avatar.delete(save=False)
@@ -268,3 +300,12 @@ class InterestsForm(forms.Form):
 
 class LevelForm(forms.Form):
     level = forms.TypedChoiceField(choices=Level.choices, coerce=int, widget=forms.RadioSelect)
+    programme = forms.ChoiceField(choices=[], widget=forms.RadioSelect, label="Course of study")
+
+    def __init__(self, *args, department=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        options = department.programme_list if department else []
+        if options:
+            self.fields["programme"].choices = [(n, n) for n in options]
+        else:
+            del self.fields["programme"]

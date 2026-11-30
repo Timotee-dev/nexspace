@@ -21,6 +21,16 @@
   {% include "partials/field.html" with field=form.email %}
   {% include "partials/field.html" with field=form.department %}
   <div class="student-only">
+    {% if form.programme_options %}
+    <div class="field programme-field{% if form.programme.errors %} has-error{% endif %}" style="margin-bottom:16px">
+      <label for="id_programme">Course of study</label>
+      <select name="programme" id="id_programme">
+        <option value="">Choose your course of study</option>
+        {% for dept_id, name in form.programme_options %}<option value="{{ name }}" data-dept="{{ dept_id }}"{% if form.programme.value == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      {% for error in form.programme.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
     <div class="form-row two">
       {% include "partials/field.html" with field=form.level %}
       {% include "partials/field.html" with field=form.matric_number optional=True %}
